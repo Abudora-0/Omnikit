@@ -11,7 +11,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-worker-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
 [![pnpm](https://img.shields.io/badge/pnpm-workspaces-F69220?logo=pnpm&logoColor=white)](https://pnpm.io/)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](#license)
+[![License](https://img.shields.io/badge/license-All_rights_reserved-blue.svg)](#license)
 
 [Live demo](https://omniikit.vercel.app/) · [Report a bug](https://github.com/Abudora-0/omnikit/issues)
 
@@ -183,4 +183,4 @@ omnikit/
 
 ## License
 
-MIT
+© 2026 Muhammad Abdullah. All rights reserved. You may read the code and run it for your own use. Publishing or selling it needs written permission. See [LICENSE](LICENSE).

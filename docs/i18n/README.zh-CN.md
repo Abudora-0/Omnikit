@@ -33,4 +33,4 @@ docker compose up -d --build
 
 ## 许可证
 
-MIT
+© 2026 Muhammad Abdullah。保留所有权利。你可以阅读代码并供个人使用运行。发布或出售需要书面许可。见 [LICENSE](../../LICENSE)。
