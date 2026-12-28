@@ -45,7 +45,7 @@ def main() -> None:
     if ffmpeg_dir:
         logger.info("ffmpeg found: %s", ffmpeg_dir)
     else:
-        logger.warning("ffmpeg not found — MP3 extraction and high-quality video merging will fail. "
+        logger.warning("ffmpeg not found, MP3 extraction and high-quality video merging will fail. "
                        "Install it (winget install Gyan.FFmpeg) and restart the worker.")
 
     while True:

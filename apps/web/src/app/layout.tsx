@@ -17,9 +17,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: "OmniKit", template: "%s — OmniKit" },
+  title: { default: "OmniKit", template: "%s | OmniKit" },
   description:
-    "Self-hosted toolkit for images, PDFs, video downloads, and utilities. Fast, private, processed in-memory — nothing stored on a server.",
+    "Self-hosted toolkit for images, PDFs, video downloads, and utilities. Fast, private, processed in memory, with nothing stored on a server.",
   keywords: ["image converter", "pdf tools", "video downloader", "youtube downloader", "self-hosted"],
 };
 

@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   output: process.env.NEXT_OUTPUT_STANDALONE === "1" ? "standalone" : undefined,
   transpilePackages: ["@omnikit/shared"],
   outputFileTracingRoot: path.join(__dirname, "../../"),
-  // pdfjs-dist is loaded at runtime (text extraction) — keep it out of the bundle.
+  // pdfjs-dist is loaded at runtime (text extraction), keep it out of the bundle.
   serverExternalPackages: ["pdfjs-dist", "sharp"],
   experimental: {
     serverActions: {

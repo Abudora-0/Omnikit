@@ -78,7 +78,7 @@ export const TOOLS: OmniTool[] = [
   {
     id: "image-crop",
     name: "Image Crop",
-    description: "Drag a box over your image to crop it visually — no typing coordinates",
+    description: "Drag a box over your image to crop it visually, no typing coordinates",
     category: "image",
     mode: "sync",
     clientSide: true,
@@ -220,7 +220,7 @@ export const TOOLS: OmniTool[] = [
   {
     id: "bg-remove-client",
     name: "Background Remover",
-    description: "Remove image backgrounds with AI — runs entirely in your browser, nothing uploaded",
+    description: "Remove image backgrounds with AI, runs entirely in your browser, nothing uploaded",
     category: "image",
     mode: "sync",
     icon: "Sparkles",
@@ -230,7 +230,7 @@ export const TOOLS: OmniTool[] = [
   {
     id: "bg-remove",
     name: "Background Remover (GPU)",
-    description: "Remove image backgrounds using AI — higher quality, requires self-hosted worker",
+    description: "Remove image backgrounds using AI, higher quality, requires self-hosted worker",
     category: "image",
     mode: "async",
     icon: "Wand2",
@@ -405,7 +405,7 @@ export const TOOLS: OmniTool[] = [
   {
     id: "pdf-compress",
     name: "Compress PDF",
-    description: "Reduce PDF file size by re-compressing embedded images",
+    description: "Shrink a PDF by re-compressing the JPEG images inside it",
     category: "pdf",
     mode: "sync",
     icon: "PackageOpen",
@@ -428,6 +428,8 @@ export const TOOLS: OmniTool[] = [
     name: "Unlock PDF",
     description: "Remove the password from a PDF you already have access to",
     category: "pdf",
+    // pdf-lib cannot decrypt, so this produced blank files. Needs a library that can.
+    comingSoon: true,
     mode: "sync",
     icon: "LockOpen",
     inputs: [
@@ -712,7 +714,7 @@ export const TOOLS: OmniTool[] = [
   {
     id: "json-formatter",
     name: "JSON Formatter",
-    description: "Validate, pretty-print, or minify JSON — instantly in your browser",
+    description: "Validate, pretty-print, or minify JSON, instantly in your browser",
     category: "utility",
     mode: "sync",
     icon: "Braces",
@@ -746,7 +748,7 @@ export const TOOLS: OmniTool[] = [
   {
     id: "url-encode",
     name: "URL Encoder / Decoder",
-    description: "Percent-encode or decode URLs and query strings — instantly in your browser",
+    description: "Percent-encode or decode URLs and query strings, instantly in your browser",
     category: "utility",
     mode: "sync",
     icon: "Link2",
@@ -756,7 +758,7 @@ export const TOOLS: OmniTool[] = [
   {
     id: "base64",
     name: "Base64 Encoder / Decoder",
-    description: "Encode text to Base64 or decode it back — handles full Unicode",
+    description: "Encode text to Base64 or decode it back, handles full Unicode",
     category: "utility",
     mode: "sync",
     icon: "Binary",
@@ -776,7 +778,7 @@ export const TOOLS: OmniTool[] = [
   {
     id: "jwt-decode",
     name: "JWT Decoder",
-    description: "Inspect a JSON Web Token's header and payload — no secret key needed",
+    description: "Inspect a JSON Web Token's header and payload, no secret key needed",
     category: "utility",
     mode: "sync",
     icon: "KeyRound",
@@ -822,7 +824,7 @@ export function downloadsEnabled(): boolean {
 }
 
 /**
- * bg-remove's worker path loads an ONNX model into memory (~200-400MB) — too
+ * bg-remove's worker path loads an ONNX model into memory (~200-400MB), too
  * much for a 1GB free-tier VPS. Defaults to enabled; set to "0" to hide it on
  * low-RAM self-host deployments (the client-side bg-remove-client still works
  * everywhere, since it runs in the browser).

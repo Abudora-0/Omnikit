@@ -2,7 +2,7 @@
 
 # OmniKit
 
-**A self-hosted, all-in-one web toolkit — image, PDF, and utility tools processed entirely in-browser, plus optional video/audio downloaders through a self-hosted Python worker.**
+**A self-hostable web toolkit for images, PDFs and text, with video and audio downloaders that run on your own server.**
 
 [![Next.js](https://img.shields.io/badge/Next.js-15-000000?logo=next.js&logoColor=white)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -15,7 +15,7 @@
 
 [Live demo](https://omniikit.vercel.app/) · [Report a bug](https://github.com/Abudora-0/omnikit/issues)
 
-*A full self-hosted deployment (all 43 tools, including downloaders) also runs on a personal VPS — not publicly linked here, but the setup below reproduces it exactly.*
+English · [اردو](docs/i18n/README.ur.md) · [हिन्दी](docs/i18n/README.hi.md) · [简体中文](docs/i18n/README.zh-CN.md) · [Español](docs/i18n/README.es.md) · [Français](docs/i18n/README.fr.md) · [العربية](docs/i18n/README.ar.md)
 
 </div>
 
@@ -23,183 +23,160 @@
 
 ## Overview
 
-OmniKit bundles **43 tools** across image editing, PDF manipulation, text/data utilities, and media downloading into a single Next.js app with a polished, animated UI. Most tools run **entirely in memory or in the browser** — nothing is written to disk, nothing is uploaded to a third party — which makes them safe to deploy on serverless platforms like Vercel. A smaller set of heavier tools (video/audio downloaders, AI background removal) route through an optional self-hosted Python worker for users who want the full feature set on their own hardware.
+OmniKit puts 43 tools in one Next.js app. 42 of them work today; Unlock PDF is marked as coming soon. Most run in your browser or in memory on the server, with nothing written to disk, so they deploy to Vercel without extra services. The downloaders and the server-side background remover need a Python worker, which you run yourself.
 
-| | |
+| Group | Tools |
 |---|---|
-| 🖼️ **Image tools** | Convert, resize, compress, crop, rotate, flip, grayscale, blur, watermark, strip metadata, adjust color, remove backgrounds, erase watermarks |
-| 📄 **PDF tools** | Merge, split, rotate, delete/reorder pages, images→PDF, page numbers, watermark, extract text, PDF→images, compress, unlock, repair |
-| 🧰 **Utilities** | QR codes, hashing, JSON formatting, URL/Base64 encoding, color conversion, JWT decoding, regex testing, Markdown preview |
-| ⬇️ **Downloaders** *(self-host only)* | YouTube, Instagram, TikTok, Twitter/X, Reddit, Spotify, and generic MP3 extraction via `yt-dlp` / `spotdl` |
+| Images | Convert, resize, compress, crop, rotate, flip, grayscale, blur, watermark, strip metadata, adjust color, remove backgrounds, erase watermarks |
+| PDF | Merge, split, rotate, delete or reorder pages, images to PDF, page numbers, watermark, extract text, PDF to images, compress, repair |
+| Utilities | QR codes, hashing, JSON formatting, URL and Base64 encoding, color conversion, JWT decoding, regex testing, Markdown preview |
+| Downloaders (self-hosted) | YouTube, Instagram, TikTok, Twitter/X, Reddit, Spotify and MP3 extraction, using `yt-dlp` and `spotdl` |
 
-## Why it's built this way
+Two limits are worth knowing. Compress PDF shrinks the JPEG images inside a file, so a PDF that is mostly text will not get smaller. The PDF tools refuse password-protected files; save a copy without the password first.
 
-- **Sync tools** (most image/PDF/utility tools) run inside a single API route — the file is read into memory, processed with Sharp/pdf-lib, and streamed straight back. No `data/storage`, no database, no persistent state.
-- **Client-side tools** (JSON formatter, PDF→images, background remover, text utilities) run fully in your browser via WASM/JS — the file never leaves your machine.
-- **Async tools** (downloaders, GPU background removal) enqueue a job that a Python worker picks up, processes with `yt-dlp`/`spotdl`/`rembg`, and reports progress back through polling. This path is gated behind an environment flag and requires self-hosting.
+## How the tools run
 
-This split is what lets the same codebase deploy cleanly to Vercel (fast, free, zero-maintenance) *and* run as a full personal media toolkit on a home server or VPS.
+Sync tools (most image and PDF tools) run in one API route. The file is read into memory, processed with Sharp or pdf-lib, and streamed back.
+
+Browser tools (JSON formatter, PDF to images, background remover, the text utilities) run with JavaScript and WebAssembly, and the file never leaves your machine.
+
+Async tools (downloaders, server-side background removal) create a job that the Python worker picks up. The page polls for progress and downloads the result when it is ready.
+
+```
+User → Next.js (apps/web)
+         ├── Sync tools    → API route → Sharp / pdf-lib (in memory, streamed back)
+         ├── Browser tools → run in the browser
+         └── Async tools   → API route → Redis or file queue → Python worker (services/worker)
+```
 
 ## Tech stack
 
-- **Frontend:** Next.js 15 (App Router), TypeScript, Tailwind CSS, Framer Motion, TanStack Query
-- **Image/PDF processing:** Sharp, pdf-lib, pdfjs-dist
-- **Worker:** Python, FastAPI, `yt-dlp`, `spotdl`, `rembg` (ONNX), ffmpeg
-- **Queue:** Redis (or a file-based queue for Redis-free self-hosting)
-- **Monorepo:** pnpm workspaces (`apps/web`, `packages/shared`, `services/worker`)
+Next.js 15 (App Router), TypeScript, Tailwind CSS, Framer Motion and TanStack Query in the web app. Sharp, pdf-lib and pdfjs-dist for images and PDFs. Python, FastAPI, `yt-dlp`, `spotdl`, `rembg` and ffmpeg in the worker. Redis or a file-based queue. pnpm workspaces.
 
 ## Quick start
 
-### Option A — Vercel (image/PDF/utility tools only)
-
-The fastest way to try OmniKit. Downloaders and GPU background removal are unavailable here since Vercel has no persistent worker, but everything else works out of the box.
+### Vercel (image, PDF and utility tools)
 
 1. [Import this repo into Vercel](https://vercel.com/new)
-2. Set **Root Directory** to `apps/web`
-3. Leave `NEXT_PUBLIC_ENABLE_DOWNLOADS` **unset**
-4. Set `MAX_FILE_SIZE_MB=4` (serverless body size cap)
-5. Deploy — no database or worker required
+2. Set Root Directory to `apps/web`
+3. Leave `NEXT_PUBLIC_ENABLE_DOWNLOADS` unset
+4. Set `MAX_FILE_SIZE_MB=4` (serverless request size limit)
+5. Deploy. No database or worker is needed.
 
-### Option B — Docker (full stack, self-hosted)
-
-Requires [Docker](https://www.docker.com/) and Docker Compose.
+### Docker (every tool, on your own server)
 
 ```bash
 git clone https://github.com/Abudora-0/omnikit.git
 cd omnikit
 cp .env.example .env
+touch services/worker/cookies.txt
+```
+
+Open `.env` and set `ACCESS_PASSWORD`, then start it:
+
+```bash
 docker compose up -d --build
 ```
 
-Open [http://localhost:3000](http://localhost:3000). All 43 tools are available, including downloaders.
+Open [http://localhost:3000](http://localhost:3000).
 
-> **Low-RAM VPS (≈1GB)?** Set `NEXT_PUBLIC_ENABLE_HEAVY_WORKER_TOOLS=0` in your `.env` before building — this hides the memory-hungry worker-side background remover while keeping the browser-only version and all downloaders working.
+On a server with about 1 GB of RAM, set `NEXT_PUBLIC_ENABLE_HEAVY_WORKER_TOOLS=0` before building. This hides the server-side background remover. The browser version and the downloaders still work.
 
-### Option C — Local dev (no Docker)
+### Local development
+
+For the downloaders, put `NEXT_PUBLIC_ENABLE_DOWNLOADS=1` in `apps/web/.env.local`, then run:
 
 ```bash
 pnpm install
-pnpm dev              # web app → http://localhost:3000
+pnpm dev
+```
 
-# in a second terminal, for downloaders/bg-remove:
+Then start the worker in a second terminal (Windows shown):
+
+```bash
 cd services/worker
-python -m venv .venv && .venv\Scripts\activate   # Windows
+python -m venv .venv
+.venv\Scripts\activate
 pip install -r requirements.txt
 python worker.py
 ```
 
-Downloaders work via a file-based queue (`USE_FILE_QUEUE=true`) so a Redis install isn't strictly required for local use — see [`.env.example`](.env.example).
+With `USE_FILE_QUEUE=true` you don't need Redis. Video merging and MP3 extraction need `ffmpeg`, which the Docker image already includes.
 
-## How to use the downloaders
+## Protecting your server
 
-Downloaders are self-host only, gated behind `NEXT_PUBLIC_ENABLE_DOWNLOADS=1`, and processed by the Python worker (`services/worker/`) using `yt-dlp` and `spotdl`.
+Set `ACCESS_PASSWORD` on any server other people can reach. It locks the downloaders, the background remover and the job list behind a password. Ten wrong attempts block further tries for 15 minutes. If the variable is empty, anyone who finds the address can use your server and see every job on it.
 
-1. **Enable the feature flag.** In Docker this is already set in `docker-compose.yml`; for local dev, set it in `apps/web/.env.local`.
-2. **Pick a downloader tool** from the Downloads/Audio category — YouTube, Instagram, TikTok, Twitter/X, Reddit, Spotify, or generic MP3 extraction.
-3. **Paste the URL**, choose a format/quality, and start the job. Progress streams live; the finished file downloads through your browser.
-4. **ffmpeg** is required for merging video/audio streams and MP3 extraction. The Docker image includes it; for local/VPS installs, make sure `ffmpeg` is on `PATH` (`services/worker/app/ffmpeg.py` also auto-discovers common Windows install locations).
+On a server that already runs OmniKit with Docker, pull the latest code and run `bash scripts/secure-server.sh`. It asks for a password, saves it in `.env` and restarts the containers.
 
-### Authenticating gated content (cookies)
+Put the server behind HTTPS. Over plain HTTP the password travels unencrypted.
 
-Some platforms — most notably YouTube (bot/sign-in checks), Instagram (Reels/Stories), and age-restricted X/Twitter posts — require a logged-in session to download. Supply cookies to the worker:
+The worker only accepts `http` and `https` links whose host resolves to a public address, and Redis listens on the local machine only.
 
-1. Log into the platform(s) you need in your regular browser.
-2. Export your cookies as a Netscape `cookies.txt` file using a browser extension (e.g. "Get cookies.txt LOCALLY"), using its **"export all cookies"** option so every domain's session is captured in one file — not just the current tab.
-3. Place the file at `services/worker/cookies.txt` (already gitignored — never commit this file).
-4. Set `COOKIES_FILE=/app/cookies.txt` (Docker) or the absolute local path (non-Docker) in the worker's `.env`.
-5. Restart the worker.
+## Downloaders and public hosting
 
-**Notes:**
-- YouTube in particular rotates session cookies automatically as a security measure, so exported cookies can stop working after a while — if downloads start failing again with a "sign in to confirm you're not a bot" error, just re-export and redeploy `cookies.txt`.
-- yt-dlp needs a JS runtime (Deno, bundled in the Docker image) to solve YouTube's anti-bot "n challenge" — without it, only thumbnail/storyboard formats are returned.
-- `COOKIES_FROM_BROWSER=<browser>` is also supported as an alternative to a cookies file, but only works when the worker runs on the same machine as that browser (not viable on a headless VPS).
+The downloaders are left out of the public site. They need a long-running process, and Vercel's fair use rules don't allow proxies or scrapers, so they only run on your own server.
 
-### Refreshing cookies (when downloads start failing again)
+## Cookies for sign-in protected content
 
-This is a normal, recurring maintenance step — not a bug. Do this whenever a downloader that used to work suddenly fails with a sign-in/bot-check error.
+YouTube bot checks, Instagram reels and stories, and age-restricted posts on X need a signed-in session.
 
-**1. Re-export a fresh `cookies.txt`**
-- Open your browser and make sure you're logged into the platform(s) you need (YouTube, Instagram, X, Reddit, etc.)
-- Run your cookie-export extension's **"Export All Cookies"** option (not "current site only") so every domain lands in one file
-- Save it, replacing the old file
+1. Sign in to those sites in your browser.
+2. Export your cookies as a Netscape `cookies.txt` file with a browser extension such as "Get cookies.txt LOCALLY".
+3. Save it as `services/worker/cookies.txt`. It is gitignored; never commit it.
+4. Set `COOKIES_FILE=/app/cookies.txt` (Docker) or the full local path.
+5. Restart the worker (`docker compose restart worker`).
 
-**2. Deploy the fresh file to the worker**
+A cookie file gives access to your accounts, so keep it only on a machine you control. YouTube rotates cookies often. When a downloader that used to work starts asking you to sign in, export the file again.
 
-*Local Docker Compose:*
+To copy a new file to a remote server:
+
 ```bash
-cp path\to\new\cookies.txt services\worker\cookies.txt
-docker compose restart worker
+scp -i path/to/ssh-key path/to/cookies.txt user@your-server:~/omnikit/services/worker/cookies.txt
 ```
 
-*Remote VPS (from your local machine):*
-```powershell
-scp -i "path\to\your-ssh-key" "path\to\new\cookies.txt" user@your-vps-ip:~/omnikit/services/worker/cookies.txt
-```
-then on the VPS:
-```bash
-docker compose restart worker
-```
+Without a cookie file, `COOKIES_FROM_BROWSER=firefox` reads them from a browser on the same machine as the worker.
 
-**3. Verify it worked**
-```bash
-docker exec omnikit-worker-1 python -m yt_dlp --cookies /app/cookies.txt --list-formats "https://www.youtube.com/watch?v=<any-video-id>"
-```
-If it lists real video/audio formats (not just `sb0`–`sb3` storyboard entries), the session is valid — retry the download from the UI.
+## Legal note
 
-### Legal disclaimer
-
-Downloader tools are provided for **personal use only**. Downloading content from YouTube, Instagram, TikTok, Twitter/X, Reddit, or Spotify may violate those platforms' Terms of Service and/or applicable copyright law. You are solely responsible for how you use these features. Image and PDF tools process files locally/in-memory and carry no such third-party concerns.
-
-## Architecture
-
-```
-User → Next.js (apps/web)
-         ├── Sync tools   → API route → registry handler → Sharp / pdf-lib  (in memory, streamed back)
-         ├── Client tools → run fully in the browser (JSON formatter, PDF→images, bg-remove, text utils)
-         └── Async tools  → API route → Redis / file queue → Python worker (self-host only)
-                                                              ↑
-                                               services/worker/worker.py
-```
-
-- `apps/web` — Next.js frontend, sync-tool API routes, job orchestration
-- `packages/shared` — shared tool definitions, Zod schemas, gating logic (zero dependency on Next.js)
-- `services/worker` — Python FastAPI-adjacent polling worker for async jobs (`yt-dlp`, `spotdl`, `rembg`)
+The downloaders are for personal use. Downloading from YouTube, Instagram, TikTok, Twitter/X, Reddit or Spotify may break those sites' terms of service or copyright law, and you are responsible for how you use them.
 
 ## Environment variables
 
 | Variable | Default | Description |
 |---|---|---|
-| `NEXT_PUBLIC_ENABLE_DOWNLOADS` | unset | Set to `1` to reveal downloader/worker tools (requires the worker) |
-| `NEXT_PUBLIC_ENABLE_HEAVY_WORKER_TOOLS` | `1` | Set to `0` to hide the memory-hungry GPU background remover (e.g. on a 1GB VPS) |
-| `MAX_FILE_SIZE_MB` | `100` | Upload size limit (`4` on Vercel due to the serverless body cap) |
-| `USE_FILE_QUEUE` | `false` | Use a local file-based queue instead of Redis |
-| `REDIS_URL` | `redis://127.0.0.1:6379/0` | Redis connection (ignored when `USE_FILE_QUEUE=true`) |
-| `STORAGE_DIR` / `STORAGE_PATH` | `./data/storage` | Where async job uploads/results are stored (self-host only) |
+| `NEXT_PUBLIC_ENABLE_DOWNLOADS` | unset | `1` turns on the downloaders and other worker tools |
+| `NEXT_PUBLIC_ENABLE_HEAVY_WORKER_TOOLS` | `1` | `0` hides the server-side background remover |
+| `ACCESS_PASSWORD` | unset | Password for the worker tools and job list |
+| `MAX_FILE_SIZE_MB` | `100` | Upload size limit (`4` on Vercel) |
+| `USE_FILE_QUEUE` | `false` | Use a file-based queue instead of Redis |
+| `REDIS_URL` | `redis://127.0.0.1:6379/0` | Redis connection |
+| `STORAGE_DIR` / `STORAGE_PATH` | `./data/storage` | Where job uploads and results are kept |
 | `MAX_CONCURRENT_JOBS` | `2` | Worker concurrency |
-| `JOB_TTL_HOURS` | `24` | How long job files are retained before cleanup |
-| `COOKIES_FILE` | unset | Path to a Netscape `cookies.txt` for authenticated downloads |
-| `COOKIES_FROM_BROWSER` | unset | Browser name to read cookies from directly (same-machine only) |
+| `JOB_TTL_HOURS` | `24` | How long job files are kept |
+| `COOKIES_FILE` | unset | Path to a Netscape `cookies.txt` |
+| `COOKIES_FROM_BROWSER` | unset | Browser to read cookies from |
 
-See [`.env.example`](.env.example) for the full annotated list.
+See [`.env.example`](.env.example) for comments on each.
 
 ## Project structure
 
 ```
 omnikit/
-├── apps/web/              Next.js frontend + sync-tool API routes
-├── packages/shared/       Tool registry, types, gating logic
-├── services/worker/       Python async worker (downloaders, bg-remove)
+├── apps/web/              Next.js frontend and API routes
+├── packages/shared/       Tool registry, types, feature flags
+├── services/worker/       Python worker (downloaders, background removal)
 ├── docker-compose.yml
 └── .env.example
 ```
 
 ## Troubleshooting
 
-- **Jobs stay pending** — make sure Redis is running (or `USE_FILE_QUEUE=true`) and the worker process is up.
-- **YouTube download fails with a sign-in error** — your cookies have likely rotated; re-export and redeploy `cookies.txt`.
-- **Video download fails with "requested format not available"** — make sure Deno (or another supported JS runtime) is installed for `yt-dlp`'s challenge solver.
-- **Spotify download fails** — `spotdl` is fragile against Spotify's API changes; verify ffmpeg is installed and try a direct track URL.
-- **Background removal is slow** — the first run downloads the ONNX model; later runs are faster.
+- Jobs stay pending: check that the worker is running, and that Redis is up or `USE_FILE_QUEUE=true` is set.
+- YouTube asks you to sign in: export your cookies again.
+- "Requested format not available": `yt-dlp` needs a JavaScript runtime such as Deno. The Docker image has it.
+- Spotify fails: `spotdl` breaks when Spotify changes its API. Check ffmpeg and try a direct track link.
+- Background removal is slow the first time: it downloads the model once.
 
 ## License
 

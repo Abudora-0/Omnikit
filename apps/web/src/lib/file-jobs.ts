@@ -88,6 +88,8 @@ export async function createFileJob(
 }
 
 export async function getFileJob(id: string): Promise<Job | null> {
+  // The id becomes a file name.
+  if (!/^[\w-]+$/.test(id)) return null;
   try {
     const raw = await fs.readFile(jobFilePath(id), "utf8");
     return JobSchema.parse(JSON.parse(raw));

@@ -93,9 +93,9 @@ export const CATEGORY_LABELS: Record<ToolCategory, string> = {
 };
 
 export const CATEGORY_DESCRIPTIONS: Record<ToolCategory, string> = {
-  image: "Convert, resize, crop, watermark, and more — all in your browser",
+  image: "Convert, resize, crop, watermark, and more, all in your browser",
   pdf: "Merge, split, rotate, watermark, and transform PDF documents",
   download: "Download videos from YouTube, Instagram, TikTok, Twitter/X, and more",
   audio: "Download Spotify tracks or extract MP3 audio from YouTube, SoundCloud, TikTok, and more",
-  utility: "QR codes, hashing, JSON, Base64, color, JWT, regex, and Markdown — all in your browser",
+  utility: "QR codes, hashing, JSON, Base64, color, JWT, regex, and Markdown, all in your browser",
 };

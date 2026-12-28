@@ -145,8 +145,8 @@ export async function rotateImage(input: Buffer, angle: number): Promise<ImageRe
   const oriented = await sharp(input, { failOn: "none" }).rotate().toBuffer();
   const fmt = await originalFormat(input);
   const pipeline = sharp(oriented).rotate(angle, { background: { r: 0, g: 0, b: 0, alpha: 0 } });
-  // Preserve transparency for non-multiple-of-90 angles that introduce corners.
-  return encode(pipeline, fmt === "jpeg" ? "png" : fmt);
+  // Only odd angles add empty corners, which JPEG cannot keep transparent.
+  return encode(pipeline, fmt === "jpeg" && angle % 90 !== 0 ? "png" : fmt);
 }
 
 export async function flipImage(input: Buffer, direction: string): Promise<ImageResult> {
@@ -192,7 +192,7 @@ export async function watermarkImage(
   const fontSize = Math.max(18, Math.round(Math.min(W, H) / 18));
   const pad = Math.round(fontSize * 0.6);
   const boxW = Math.min(W, Math.round(text.length * fontSize * 0.62) + pad * 2);
-  const boxH = fontSize + pad * 2;
+  const boxH = Math.min(H, fontSize + pad * 2);
   const op = Math.min(1, Math.max(0.05, opacity / 100));
 
   const svg = `<svg width="${boxW}" height="${boxH}" xmlns="http://www.w3.org/2000/svg">
@@ -246,7 +246,7 @@ export async function removeWatermark(
   const h = Math.max(1, Math.min(Math.round(height), imgH - t));
 
   // Extract the region, scale it up slightly to blur across boundaries, then
-  // shrink back and apply a heavy blur — effectively smears surrounding pixels
+  // shrink back and apply a heavy blur, effectively smears surrounding pixels
   // into the watermark area.
   const patch = await sharp(oriented)
     .extract({ left: l, top: t, width: w, height: h })

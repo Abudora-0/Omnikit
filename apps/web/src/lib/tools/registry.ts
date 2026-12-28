@@ -22,7 +22,6 @@ import {
   pdfWatermark,
   extractPdfText,
   compressPdf,
-  unlockPdf,
   organizePdf,
   repairPdf,
 } from "./pdf";
@@ -76,7 +75,7 @@ export const SYNC_HANDLERS: Record<string, SyncHandler> = {
     const r = await compressImage(requireOne(files), num(fields, "quality", 75));
     return { kind: "file", buffer: r.buffer, filename: `${stem(filenames[0], "image")}-compressed.${r.ext}`, mimeType: r.mimeType };
   },
-  // image-crop is now a client-side tool (interactive canvas crop) — no server handler.
+  // image-crop is now a client-side tool (interactive canvas crop), no server handler.
   "image-rotate": async ({ files, filenames, fields }) => {
     const r = await rotateImage(requireOne(files), num(fields, "angle", 90));
     return { kind: "file", buffer: r.buffer, filename: `${stem(filenames[0], "image")}-rotated.${r.ext}`, mimeType: r.mimeType };
@@ -165,10 +164,6 @@ export const SYNC_HANDLERS: Record<string, SyncHandler> = {
   "pdf-compress": async ({ files, filenames, fields }) => {
     const r = await compressPdf(requireOne(files), num(fields, "imageQuality", 70));
     return { kind: "file", buffer: r.buffer, filename: `${stem(filenames[0], "document")}-compressed.pdf`, mimeType: r.mimeType };
-  },
-  "pdf-unlock": async ({ files, filenames }) => {
-    const r = await unlockPdf(requireOne(files));
-    return { kind: "file", buffer: r.buffer, filename: `${stem(filenames[0], "document")}-unlocked.pdf`, mimeType: r.mimeType };
   },
   "pdf-organize": async ({ files, filenames, fields }) => {
     const order = (fields.order ?? "").trim();

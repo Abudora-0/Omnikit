@@ -1,4 +1,4 @@
-# OmniKit — start everything
+# OmniKit, start everything
 $root = $PSScriptRoot
 
 # Terminal 1: Python worker

@@ -7,7 +7,7 @@ import { renderMarkdown } from "@/lib/markdown";
 
 const SAMPLE = `# Hello, OmniKit
 
-A **live** Markdown preview — rendered safely, *entirely* in your browser.
+A **live** Markdown preview, rendered safely, *entirely* in your browser.
 
 ## Features
 - Headings, **bold**, *italic*, and \`inline code\`

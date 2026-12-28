@@ -20,6 +20,7 @@ let redis: Redis | null = null;
 let redisAvailable: boolean | null = null;
 let redisCheckedAt = 0;
 const REDIS_CHECK_TTL_MS = 30_000;
+const STALLED_AFTER_MS = 60 * 60 * 1000;
 
 function getRedisClient(): Redis {
   if (!redis) {
@@ -82,7 +83,19 @@ export function getMaxConcurrentJobs(): number {
 export async function countActiveJobs(): Promise<number> {
   if (await checkRedisAvailable()) {
     const client = getRedisClient();
-    return client.scard(ACTIVE_JOBS_KEY);
+    let active = 0;
+    for (const id of await client.smembers(ACTIVE_JOBS_KEY)) {
+      const job = await getJob(id);
+      // A worker that was killed mid-job never clears its entry, which would block the queue.
+      const stalled =
+        job?.status === "processing" && Date.now() - new Date(job.updatedAt).getTime() > STALLED_AFTER_MS;
+      if (!job || stalled || job.status === "completed" || job.status === "failed") {
+        await client.srem(ACTIVE_JOBS_KEY, id);
+      } else {
+        active += 1;
+      }
+    }
+    return active;
   }
   return countActiveFileJobs();
 }

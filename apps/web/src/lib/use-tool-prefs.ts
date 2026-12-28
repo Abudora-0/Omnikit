@@ -96,7 +96,7 @@ export function useRecentTools() {
 
 /* ── Per-tool settings memory ─────────────────────────────────────────────
  * Remembers a tool's last-used option values (selects/numbers) so revisiting a
- * tool restores how you last set it up. Plain read/write — no reactive store
+ * tool restores how you last set it up. Plain read/write, no reactive store
  * needed since the runner loads once on mount. */
 
 const SETTINGS_PREFIX = "omnikit:settings:";

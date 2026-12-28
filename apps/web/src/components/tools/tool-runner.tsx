@@ -8,7 +8,8 @@ import Link from "next/link";
 import { getToolById } from "@omnikit/shared";
 import type { Job } from "@omnikit/shared";
 import { Download, Loader2, Check, Copy, Play } from "lucide-react";
-import { Alert, Button, Input, Label, Select, Textarea } from "@/components/ui/primitives";
+import { Alert, Button, Input, Label, NumberInput, Select, Textarea } from "@/components/ui/primitives";
+import { UnlockForm } from "@/components/tools/unlock-form";
 import { FileDropzone } from "@/components/tools/file-dropzone";
 import { JobProgress } from "@/components/tools/job-progress";
 import { Confetti } from "@/components/ui/confetti";
@@ -90,6 +91,7 @@ function GenericToolRunner({ tool }: { tool: Tool }) {
   const [jobId, setJobId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [jobConfetti, setJobConfetti] = useState(0);
+  const [locked, setLocked] = useState(false);
   const lastUrl = useRef<string | null>(null);
   const lastBeforeUrl = useRef<string | null>(null);
   const { toast } = useToast();
@@ -103,7 +105,7 @@ function GenericToolRunner({ tool }: { tool: Tool }) {
     );
   }, [tool]);
 
-  // Only persist "settings"-like inputs (selects/numbers) — not text/url content.
+  // Only persist "settings"-like inputs (selects/numbers), not text/url content.
   const persistIds = useMemo(
     () => new Set(tool.inputs.filter((i) => i.type === "select" || i.type === "number").map((i) => i.id)),
     [tool],
@@ -211,8 +213,11 @@ function GenericToolRunner({ tool }: { tool: Tool }) {
       const response = await fetch(`/api/tools/${tool.id}`, { method: "POST", body: formData });
       const contentType = response.headers.get("content-type") || "";
 
+      if (response.status === 413) throw new Error("That file is too large for this server.");
+
       if (tool.mode === "async") {
-        const data = await response.json();
+        const data = await response.json().catch(() => ({}));
+        if (data.locked) return setLocked(true);
         if (!response.ok) throw new Error(data.error || "Request failed");
         if (data.job?.id) setJobId(data.job.id);
         else throw new Error("Job was not created");
@@ -252,7 +257,7 @@ function GenericToolRunner({ tool }: { tool: Tool }) {
           beforeSize: showCompare ? inputImage.size : undefined,
         });
       }
-      toast({ title: "Ready!", description: `${tool.name} finished — ${formatBytes(blob.size)}.`, variant: "success" });
+      toast({ title: "Ready!", description: `${tool.name} finished (${formatBytes(blob.size)}).`, variant: "success" });
     } catch (err) {
       const message = err instanceof Error ? err.message : "Something went wrong";
       setError(message);
@@ -273,13 +278,6 @@ function GenericToolRunner({ tool }: { tool: Tool }) {
   return (
     <ToolShell tool={tool}>
       {tool.disclaimer && <Alert>{tool.disclaimer}</Alert>}
-      {tool.mode === "async" && (
-        <Alert>
-          Requires the self-hosted worker. Run{" "}
-          <code className="text-primary">docker compose up</code> with{" "}
-          <code className="text-primary">NEXT_PUBLIC_ENABLE_DOWNLOADS=1</code>.
-        </Alert>
-      )}
 
       <form onSubmit={handleSubmit} className="space-y-5 rounded-lg border border-border bg-card p-6">
         {tool.inputs.map((input) => {
@@ -336,14 +334,12 @@ function GenericToolRunner({ tool }: { tool: Tool }) {
           if (input.type === "number") {
             return (
               <Field key={input.id} label={input.label} htmlFor={input.id} help={input.help}>
-                <Input
+                <NumberInput
                   id={input.id}
-                  type="number"
-                  step="any"
                   min={input.min}
                   max={input.max}
                   value={mergedValues[input.id] ?? ""}
-                  onChange={(e) => setValues((p) => ({ ...p, [input.id]: e.target.value }))}
+                  onChange={(value) => setValues((p) => ({ ...p, [input.id]: value }))}
                 />
               </Field>
             );
@@ -380,6 +376,15 @@ function GenericToolRunner({ tool }: { tool: Tool }) {
       </form>
 
       {error && tool.mode === "sync" && <Alert variant="destructive">{error}</Alert>}
+
+      {locked && (
+        <UnlockForm
+          onUnlocked={() => {
+            setLocked(false);
+            toast({ title: "Unlocked", description: "Press Start job again.", variant: "success" });
+          }}
+        />
+      )}
 
       {/* Sync result */}
       {result && (

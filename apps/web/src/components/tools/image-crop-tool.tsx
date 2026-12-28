@@ -40,7 +40,7 @@ export function ImageCropTool() {
   const [natural, setNatural] = useState({ w: 0, h: 0 }); // intrinsic img size
   const [rect, setRect] = useState<Rect>({ x: 0, y: 0, w: 0, h: 0 });
   const [format, setFormat] = useState<OutFormat>("png");
-  const [result, setResult] = useState<{ url: string; size: number; name: string } | null>(null);
+  const [result, setResult] = useState<{ url: string; size: number; name: string; dims: string } | null>(null);
 
   const imgRef = useRef<HTMLImageElement>(null);
   const drag = useRef<{ mode: Handle; startX: number; startY: number; start: Rect } | null>(null);
@@ -163,7 +163,7 @@ export function ImageCropTool() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     if (format === "jpeg") {
-      ctx.fillStyle = "#ffffff"; // JPEG has no alpha — flatten onto white
+      ctx.fillStyle = "#ffffff"; // JPEG has no alpha, flatten onto white
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
     ctx.drawImage(img, cropPx.x, cropPx.y, cropPx.w, cropPx.h, 0, 0, cropPx.w, cropPx.h);
@@ -177,7 +177,7 @@ export function ImageCropTool() {
         const url = URL.createObjectURL(blob);
         resultUrlRef.current = url;
         const base = (file?.name ?? "image").replace(/\.[^.]+$/, "");
-        setResult({ url, size: blob.size, name: `${base}-cropped.${fmt.ext}` });
+        setResult({ url, size: blob.size, name: `${base}-cropped.${fmt.ext}`, dims: `${canvas.width}×${canvas.height}` });
         toast({ title: "Cropped!", description: `${cropPx.w}×${cropPx.h} · ${formatBytes(blob.size)}`, variant: "success" });
       },
       fmt.mime,
@@ -194,7 +194,7 @@ export function ImageCropTool() {
   return (
     <div className="space-y-5">
       <Alert>
-        Drag the box to move it, or pull any handle to resize — then crop. Everything runs in your
+        Drag the box to move it, or pull any handle to resize, then crop. Everything runs in your
         browser; the image never leaves your device.
       </Alert>
 
@@ -223,7 +223,7 @@ export function ImageCropTool() {
 
               {display.w > 0 && (
                 <div
-                  className="absolute cursor-move border border-primary shadow-[0_0_0_9999px_hsl(var(--background)/0.62)]"
+                  className="absolute cursor-move touch-none border border-primary shadow-[0_0_0_9999px_hsl(var(--background)/0.62)]"
                   style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h }}
                   onPointerDown={startDrag("move")}
                 >
@@ -289,7 +289,7 @@ export function ImageCropTool() {
       {result && (
         <div className="space-y-4 rounded-lg border border-success/30 bg-card p-5 animate-fade-in-up">
           <p className="font-mono-accent flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-success">
-            <CropIcon className="h-3.5 w-3.5" /> Cropped · {cropPx.w}×{cropPx.h} · {formatBytes(result.size)}
+            <CropIcon className="h-3.5 w-3.5" /> Cropped · {result.dims} · {formatBytes(result.size)}
           </p>
           <figure className="space-y-1.5">
             <figcaption className="font-mono-accent text-[10px] uppercase tracking-widest text-primary">result</figcaption>

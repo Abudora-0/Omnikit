@@ -1,4 +1,4 @@
-import { PDFDocument, degrees, rgb, StandardFonts } from "pdf-lib";
+import { PDFDocument, PDFName, PDFNumber, PDFRawStream, degrees, rgb, StandardFonts, type LoadOptions } from "pdf-lib";
 import sharp from "sharp";
 
 export type PdfResult = { buffer: Buffer; mimeType: string };
@@ -8,10 +8,22 @@ const PAGE_SIZES: Record<string, [number, number]> = {
   letter: [612, 792],
 };
 
+/** pdf-lib cannot decrypt: ignoring encryption writes blank pages, so refuse instead. */
+async function loadPdf(input: Buffer, options?: LoadOptions) {
+  try {
+    return await PDFDocument.load(input, options);
+  } catch (error) {
+    if (error instanceof Error && /encrypted/i.test(error.message)) {
+      throw new Error("This PDF is password protected. Save a copy without the password, then try again.");
+    }
+    throw error;
+  }
+}
+
 export async function mergePdfs(inputs: Buffer[]): Promise<PdfResult> {
   const merged = await PDFDocument.create();
   for (const bytes of inputs) {
-    const pdf = await PDFDocument.load(bytes, { ignoreEncryption: true });
+    const pdf = await loadPdf(bytes);
     const pages = await merged.copyPages(pdf, pdf.getPageIndices());
     pages.forEach((page) => merged.addPage(page));
   }
@@ -19,7 +31,7 @@ export async function mergePdfs(inputs: Buffer[]): Promise<PdfResult> {
 }
 
 export async function splitPdf(input: Buffer, startPage: number, endPage: number): Promise<PdfResult> {
-  const source = await PDFDocument.load(input, { ignoreEncryption: true });
+  const source = await loadPdf(input);
   const total = source.getPageCount();
   const start = Math.max(1, Math.min(startPage, total));
   const end = Math.max(start, Math.min(endPage, total));
@@ -31,7 +43,7 @@ export async function splitPdf(input: Buffer, startPage: number, endPage: number
 }
 
 export async function rotatePdf(input: Buffer, angle: number): Promise<PdfResult> {
-  const pdf = await PDFDocument.load(input, { ignoreEncryption: true });
+  const pdf = await loadPdf(input);
   for (const page of pdf.getPages()) {
     const current = page.getRotation().angle;
     page.setRotation(degrees((current + angle) % 360));
@@ -59,7 +71,7 @@ export function parsePageSpec(spec: string, total: number): Set<number> {
 }
 
 export async function deletePdfPages(input: Buffer, spec: string): Promise<PdfResult> {
-  const pdf = await PDFDocument.load(input, { ignoreEncryption: true });
+  const pdf = await loadPdf(input);
   const total = pdf.getPageCount();
   const toDelete = parsePageSpec(spec, total);
   if (toDelete.size >= total) throw new Error("Cannot delete every page");
@@ -94,7 +106,7 @@ export async function imagesToPdf(images: Buffer[], pageSize: string): Promise<P
 }
 
 export async function pdfPageNumbers(input: Buffer, position: string): Promise<PdfResult> {
-  const pdf = await PDFDocument.load(input, { ignoreEncryption: true });
+  const pdf = await loadPdf(input);
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const pages = pdf.getPages();
   const size = 11;
@@ -111,7 +123,7 @@ export async function pdfPageNumbers(input: Buffer, position: string): Promise<P
 }
 
 export async function pdfWatermark(input: Buffer, text: string, opacity: number): Promise<PdfResult> {
-  const pdf = await PDFDocument.load(input, { ignoreEncryption: true });
+  const pdf = await loadPdf(input);
   const font = await pdf.embedFont(StandardFonts.HelveticaBold);
   const op = Math.min(1, Math.max(0.05, opacity / 100));
   for (const page of pdf.getPages()) {
@@ -132,41 +144,32 @@ export async function pdfWatermark(input: Buffer, text: string, opacity: number)
 }
 
 export async function compressPdf(input: Buffer, imageQuality: number): Promise<PdfResult> {
-  const source = await PDFDocument.load(input, { ignoreEncryption: true });
-  const target = await PDFDocument.create();
-  const pages = await target.copyPages(source, source.getPageIndices());
-  pages.forEach((p) => target.addPage(p));
+  const pdf = await loadPdf(input);
+  const quality = Math.max(1, Math.min(100, Math.round(imageQuality)));
 
-  // Re-compress any JPEG images embedded in the PDF via Sharp.
-  const q = Math.max(1, Math.min(100, imageQuality));
-  const embeds = source.context.enumerateIndirectObjects();
-  for (const [ref, obj] of embeds) {
-    // We can't easily re-encode stream objects in pdf-lib without raw access;
-    // the meaningful size reduction comes from re-saving with object-stream compression.
-    void ref; void obj;
+  for (const [ref, object] of pdf.context.enumerateIndirectObjects()) {
+    if (!(object instanceof PDFRawStream)) continue;
+    const { dict } = object;
+    if (dict.get(PDFName.of("Subtype")) !== PDFName.of("Image")) continue;
+    if (dict.get(PDFName.of("Filter")) !== PDFName.of("DCTDecode")) continue;
+
+    const image = sharp(object.contents);
+    const { space } = await image.metadata();
+    // CMYK would come back as RGB and no longer match the colour space the PDF declares.
+    if (space !== "srgb" && space !== "b-w") continue;
+
+    const smaller = await image.toColourspace(space).jpeg({ quality, mozjpeg: true }).toBuffer();
+    if (smaller.length >= object.contents.length) continue;
+    dict.set(PDFName.of("Length"), PDFNumber.of(smaller.length));
+    pdf.context.assign(ref, PDFRawStream.of(dict, smaller));
   }
 
-  // pdf-lib's useObjectStreams packs cross-ref into a compressed stream, reducing size noticeably.
-  const saved = await target.save({ useObjectStreams: true, addDefaultPage: false });
-  // If the PDF has inline JPEG XObjects we can round-trip via Sharp for extra savings.
-  // That requires raw stream access not exposed by pdf-lib public API, so we skip it here
-  // and rely on object-stream packing alone (typically 10–30% reduction on text-heavy PDFs).
-  void q;
-  return { buffer: Buffer.from(saved), mimeType: "application/pdf" };
-}
-
-
-export async function unlockPdf(input: Buffer): Promise<PdfResult> {
-  // Load with ignoreEncryption — pdf-lib strips the encryption dict on re-save.
-  const source = await PDFDocument.load(input, { ignoreEncryption: true });
-  const target = await PDFDocument.create();
-  const pages = await target.copyPages(source, source.getPageIndices());
-  pages.forEach((p) => target.addPage(p));
-  return { buffer: Buffer.from(await target.save({ useObjectStreams: true })), mimeType: "application/pdf" };
+  const saved = Buffer.from(await pdf.save({ useObjectStreams: true }));
+  return { buffer: saved.length < input.length ? saved : input, mimeType: "application/pdf" };
 }
 
 export async function organizePdf(input: Buffer, order: string): Promise<PdfResult> {
-  const source = await PDFDocument.load(input, { ignoreEncryption: true });
+  const source = await loadPdf(input);
   const total = source.getPageCount();
   const indices = order
     .split(",")
@@ -180,12 +183,7 @@ export async function organizePdf(input: Buffer, order: string): Promise<PdfResu
 }
 
 export async function repairPdf(input: Buffer): Promise<PdfResult> {
-  const source = await PDFDocument.load(input, {
-    ignoreEncryption: true,
-    // @ts-expect-error — ignoreXRef is a valid option in pdf-lib but missing from types
-    ignoreXRef: true,
-    throwOnInvalidObject: false,
-  });
+  const source = await loadPdf(input, { throwOnInvalidObject: false });
   const target = await PDFDocument.create();
   const pages = await target.copyPages(source, source.getPageIndices());
   pages.forEach((p) => target.addPage(p));

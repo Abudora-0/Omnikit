@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { Loader2, Download, Sparkles, RotateCcw, ChevronsLeftRight } from "lucide-react";
 import { Button, Alert, ProgressBar } from "@/components/ui/primitives";
 import { FileDropzone } from "@/components/tools/file-dropzone";
@@ -54,7 +54,10 @@ export function BgRemoveTool() {
   const pngBlobRef = useRef<Blob | null>(null);
 
   // Preview URL for the selected-but-not-yet-processed file
-  const previewUrl = files[0] ? URL.createObjectURL(files[0]) : null;
+  const previewUrl = useMemo(() => (files[0] ? URL.createObjectURL(files[0]) : null), [files]);
+  useEffect(() => () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
 
   const getSliderX = useCallback((e: MouseEvent | TouchEvent | React.MouseEvent | React.TouchEvent) => {
     if (!containerRef.current) return 50;
@@ -153,7 +156,7 @@ export function BgRemoveTool() {
   return (
     <div className="space-y-5">
       <Alert>
-        Runs entirely in your browser using WebAssembly — your image never leaves this device. Model weights (~50 MB)
+        Runs entirely in your browser using WebAssembly, so your image never leaves this device. Model weights (~50 MB)
         are downloaded from CDN on first use and cached automatically.
       </Alert>
 
@@ -240,15 +243,12 @@ export function BgRemoveTool() {
             </p>
             <div
               ref={containerRef}
-              className={cn(
-                "relative border border-border overflow-hidden select-none",
-                isDragging ? "cursor-col-resize" : "cursor-col-resize",
-              )}
+              className="relative cursor-col-resize touch-pan-y select-none overflow-hidden border border-border"
               style={{ background: bgForPreview }}
               onMouseDown={onMouseDown}
               onTouchStart={onMouseDown}
             >
-              {/* After image (full) — shown as the base */}
+              {/* After image (full), shown as the base */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={result.pngUrl}

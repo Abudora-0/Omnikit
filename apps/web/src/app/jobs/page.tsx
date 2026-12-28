@@ -5,18 +5,20 @@ import Link from "next/link";
 import type { Job } from "@omnikit/shared";
 import { getToolById } from "@omnikit/shared";
 import { Badge, Card } from "@/components/ui/primitives";
+import { UnlockForm } from "@/components/tools/unlock-form";
 import { formatDate } from "@/lib/utils";
 
-type JobsResponse = { jobs: Job[]; disabled?: boolean };
+type JobsResponse = { jobs: Job[]; disabled?: boolean; locked?: boolean };
 
 async function fetchJobs(): Promise<JobsResponse> {
   const response = await fetch("/api/jobs", { cache: "no-store" });
+  if (response.status === 401) return { jobs: [], locked: true };
   if (!response.ok) throw new Error("Failed to load jobs");
   return response.json();
 }
 
 export default function JobsPage() {
-  const { data, isLoading, error, isFetching } = useQuery({
+  const { data, isLoading, error, isFetching, refetch } = useQuery({
     queryKey: ["jobs"],
     queryFn: fetchJobs,
     refetchInterval: 15_000,
@@ -45,6 +47,8 @@ export default function JobsPage() {
         </Card>
       )}
 
+      {data?.locked && <UnlockForm onUnlocked={() => refetch()} />}
+
       {isLoading && <p className="text-sm text-muted-foreground">Loading jobs...</p>}
       {error && (
         <p className="text-sm text-destructive">
@@ -56,7 +60,7 @@ export default function JobsPage() {
       )}
 
       <div className="space-y-3">
-        {jobs.length === 0 && !isLoading ? (
+        {jobs.length === 0 && !isLoading && !data?.locked ? (
           <Card className="p-6 text-sm text-muted-foreground">No jobs yet.</Card>
         ) : (
           jobs.map((job) => {

@@ -3,6 +3,7 @@ import { getToolById, downloadsEnabled, heavyWorkerToolsEnabled } from "@omnikit
 import { saveUpload, getMaxFileSizeBytes } from "@/lib/storage";
 import { SYNC_HANDLERS, type SyncInput } from "@/lib/tools/registry";
 import { createJob } from "@/lib/jobs";
+import { hasAccess, lockedResponse } from "@/lib/access";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -82,6 +83,9 @@ async function handleAsyncTool(formData: FormData, toolId: string) {
     if (input.type === "file") {
       const file = formData.get(input.id);
       if (file instanceof File && file.size > 0) {
+        if (file.size > getMaxFileSizeBytes()) {
+          return NextResponse.json({ error: `"${file.name}" is too large.` }, { status: 413 });
+        }
         payload[input.id] = await saveUpload(file, toolId);
       }
     } else {
@@ -96,6 +100,11 @@ async function handleAsyncTool(formData: FormData, toolId: string) {
   const VIDEO_TOOL_IDS = ["video-download", "youtube-download", "instagram-download", "tiktok-download", "twitter-download", "mp3-download"];
   if ((VIDEO_TOOL_IDS.includes(toolId) || toolId === "spotify-download") && !payload.url) {
     return NextResponse.json({ error: "A URL is required" }, { status: 400 });
+  }
+
+  // The worker checks again, including where the host resolves to.
+  if (payload.url && !/^https?:\/\//i.test(String(payload.url).trim())) {
+    return NextResponse.json({ error: "Enter a full link starting with http:// or https://" }, { status: 400 });
   }
 
   // mp3-download always outputs MP3 regardless of what the payload says.
@@ -131,6 +140,8 @@ export async function POST(request: Request, context: { params: Promise<{ toolId
   if (tool.heavyWorkerOnly && !heavyWorkerToolsEnabled()) {
     return NextResponse.json({ error: "Tool unavailable on this deployment" }, { status: 503 });
   }
+
+  if (tool.mode === "async" && !hasAccess(request)) return lockedResponse();
 
   const formData = await request.formData();
   return tool.mode === "sync" ? handleSyncTool(formData, toolId) : handleAsyncTool(formData, toolId);

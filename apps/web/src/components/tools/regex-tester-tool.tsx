@@ -32,15 +32,13 @@ export function RegexTesterTool() {
     const found: MatchInfo[] = [];
     const segs: { text: string; match: boolean }[] = [];
     let last = 0;
-    let m: RegExpExecArray | null;
-    let guard = 0;
-    while ((m = re.exec(sample)) !== null && guard < 10000) {
-      guard++;
+    // matchAll steps over empty matches correctly, including in unicode mode.
+    for (const m of sample.matchAll(re)) {
       if (m.index > last) segs.push({ text: sample.slice(last, m.index), match: false });
       segs.push({ text: m[0], match: true });
       found.push({ index: m.index, length: m[0].length, text: m[0], groups: m.slice(1) });
       last = m.index + m[0].length;
-      if (m[0].length === 0) re.lastIndex++; // avoid zero-length infinite loop
+      if (!flags.includes("g") || found.length >= 10000) break;
     }
     if (last < sample.length) segs.push({ text: sample.slice(last), match: false });
 

@@ -9,6 +9,7 @@ from typing import Callable, Optional
 
 from app.config import settings
 from app.storage_paths import results_dir
+from app.urls import check_url
 
 ProgressCb = Optional[Callable[[int, str], None]]
 
@@ -43,7 +44,7 @@ def _auth_args() -> list[str]:
 def _build_format_args(format_type: str, quality: str) -> list[str]:
     if format_type == "mp3":
         # quality: "best" → VBR 0, "320"/"192"/"128" → CBR in kbps
-        audio_q = "0" if quality == "best" else f"{quality}K"
+        audio_q = f"{quality}K" if quality in ("320", "192", "128") else "0"
         return ["-x", "--audio-format", "mp3", "--audio-quality", audio_q]
 
     heights = {"1080": 1080, "720": 720, "480": 480}
@@ -76,6 +77,7 @@ def download_video(
     quality: str = "best",
     on_progress: ProgressCb = None,
 ) -> tuple[str, str, str]:
+    url = check_url(url)
     output_dir = results_dir()
     output_template = str(output_dir / "%(title).200s-%(id)s.%(ext)s")
 
@@ -85,7 +87,6 @@ def download_video(
         sys.executable,
         "-m",
         "yt_dlp",
-        url,
         "-o",
         output_template,
         "--no-playlist",
@@ -96,6 +97,9 @@ def download_video(
         "after_move:filepath",
         *_auth_args(),
         *_build_format_args(format_type, quality),
+        # Everything after -- is a URL, never an option.
+        "--",
+        url,
     ]
 
     proc = subprocess.Popen(

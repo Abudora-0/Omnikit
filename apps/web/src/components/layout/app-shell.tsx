@@ -168,9 +168,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   Jobs
                 </Link>
               )}
-              <Tooltip label="View source on GitHub" className="hidden sm:inline-flex">
+              <Tooltip label="View source on GitHub" align="end" className="hidden sm:inline-flex">
                 <a
-                  href="https://github.com"
+                  href="https://github.com/Abudora-0/omnikit"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex h-8 w-8 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:text-foreground hover:border-border/80"
@@ -261,7 +261,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </span>
               </Link>
               <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-                A self-hosted personal toolkit — {totalTools} fast utilities for images, PDFs, and
+                A self-hosted personal toolkit, {totalTools} fast utilities for images, PDFs, and
                 everyday tasks. Processed in your browser or in memory, never stored on a server.
               </p>
               <div className="mt-5 flex flex-wrap gap-2">
@@ -327,7 +327,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   )}
                   <li>
                     <a
-                      href="https://github.com"
+                      href="https://github.com/Abudora-0/omnikit"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground"
@@ -351,7 +351,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </Link>
               <span className="font-mono-accent text-[11px] text-muted-foreground/40">·</span>
               <a
-                href="https://github.com"
+                href="https://github.com/Abudora-0/omnikit"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-mono-accent text-[11px] uppercase tracking-wider text-muted-foreground/70 transition-colors hover:text-foreground"

@@ -2,8 +2,9 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
+    # Local only: Redis has no password, so never publish it to the internet.
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis_data:/data
 
@@ -27,6 +28,8 @@ services:
       MAX_CONCURRENT_JOBS: 2
       JOB_TTL_HOURS: 24
       WORKER_API_URL: http://worker:8000
+      # Required on any server others can reach: locks the downloaders behind a password.
+      ACCESS_PASSWORD: "${ACCESS_PASSWORD:-}"
     volumes:
       - storage_data:/data/storage
     depends_on:

@@ -1,3 +1,6 @@
+"use client";
+
+import { Minus, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function Button({
@@ -32,24 +35,69 @@ export function Button({
   );
 }
 
-export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) {
+export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <input
       className={cn(
         "flex h-11 w-full rounded-md border border-input bg-secondary/40 px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground/70 transition-all duration-200 focus-visible:outline-none focus-visible:border-primary/60 focus-visible:bg-secondary/20 focus-visible:ring-4 focus-visible:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-50",
-        props.className,
+        className,
       )}
       {...props}
     />
   );
 }
 
-export function Textarea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+/** Number field with themed steppers in place of the browser's spin buttons. */
+export function NumberInput({
+  id,
+  value,
+  onChange,
+  min,
+  max,
+}: {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  min?: number;
+  max?: number;
+}) {
+  // Factors such as brightness live in a small range and need fine steps.
+  const step = max !== undefined && max <= 3 ? 0.1 : 1;
+  const nudge = (direction: 1 | -1) => {
+    const next = Number(((Number(value) || 0) + direction * step).toFixed(2));
+    onChange(String(Math.min(max ?? Infinity, Math.max(min ?? -Infinity, next))));
+  };
+  const button =
+    "flex w-11 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground";
+
+  return (
+    <div className="flex h-11 overflow-hidden rounded-md border border-input bg-secondary/40 focus-within:border-primary/60 focus-within:ring-4 focus-within:ring-primary/10">
+      <button type="button" onClick={() => nudge(-1)} className={button} aria-label="Decrease">
+        <Minus className="h-4 w-4" />
+      </button>
+      <input
+        id={id}
+        type="number"
+        step="any"
+        min={min}
+        max={max}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="min-w-0 flex-1 border-x border-input bg-transparent px-3 text-center text-sm text-foreground focus:outline-none"
+      />
+      <button type="button" onClick={() => nudge(1)} className={button} aria-label="Increase">
+        <Plus className="h-4 w-4" />
+      </button>
+    </div>
+  );
+}
+
+export function Textarea({ className, ...props }: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return (
     <textarea
       className={cn(
         "thin-scroll flex min-h-[120px] w-full rounded-md border border-input bg-secondary/40 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 transition-all duration-200 focus-visible:outline-none focus-visible:border-primary/60 focus-visible:bg-secondary/20 focus-visible:ring-4 focus-visible:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-50",
-        props.className,
+        className,
       )}
       {...props}
     />
@@ -68,17 +116,17 @@ export function Label({ className, ...props }: React.LabelHTMLAttributes<HTMLLab
   );
 }
 
-export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
+export function Select({ className, style, ...props }: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
     <select
       className={cn(
-        "flex h-11 w-full appearance-none rounded-md border border-input bg-secondary/40 bg-[length:16px] bg-[right_0.85rem_center] bg-no-repeat px-3.5 py-2 pr-10 text-sm text-foreground transition-all duration-200 focus-visible:outline-none focus-visible:border-primary/60 focus-visible:bg-secondary/20 focus-visible:ring-4 focus-visible:ring-primary/10",
-        props.className,
+        "flex h-11 w-full appearance-none rounded-md border border-input bg-secondary/40 bg-[length:16px] bg-[position:right_0.85rem_center] bg-no-repeat px-3.5 py-2 pr-10 text-sm text-foreground transition-all duration-200 focus-visible:outline-none focus-visible:border-primary/60 focus-visible:bg-secondary/20 focus-visible:ring-4 focus-visible:ring-primary/10",
+        className,
       )}
       style={{
         backgroundImage:
           "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",
-        ...props.style,
+        ...style,
       }}
       {...props}
     />

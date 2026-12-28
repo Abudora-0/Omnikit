@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getToolById, downloadsEnabled } from "@omnikit/shared";
+import { getToolById, getAvailableTools } from "@omnikit/shared";
 import { ToolRunner } from "@/components/tools/tool-runner";
 
 type ToolPageProps = {
@@ -10,7 +10,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
   const { toolId } = await params;
   const tool = getToolById(toolId);
 
-  if (!tool || tool.comingSoon || (tool.selfHostOnly && !downloadsEnabled())) {
+  if (!tool || tool.comingSoon || !getAvailableTools().some((t) => t.id === toolId)) {
     notFound();
   }
 

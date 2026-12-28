@@ -8,7 +8,7 @@ import { FileDropzone } from "@/components/tools/file-dropzone";
 async function renderPdfToZip(file: File, scale: number, onProgress: (p: string) => void): Promise<Blob> {
   const pdfjs = await import("pdfjs-dist");
   // Worker is served same-origin from /public (copied by scripts/copy-pdf-worker.mjs).
-  // Nothing — not even the worker script — is fetched from a third party.
+  // Nothing, not even the worker script, is fetched from a third party.
   pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 
   const { default: JSZip } = await import("jszip");
@@ -83,11 +83,19 @@ export function PdfToImagesTool() {
 
   return (
     <div className="space-y-5">
-      <Alert>Runs entirely in your browser — your PDF never leaves this device.</Alert>
+      <Alert>Runs entirely in your browser, so your PDF never leaves this device.</Alert>
 
       <div className="space-y-2">
         <Label>PDF file</Label>
-        <FileDropzone files={files} onChange={setFiles} accept={{ "application/pdf": [".pdf"] }} />
+        <FileDropzone
+          files={files}
+          onChange={(next) => {
+            setFiles(next);
+            setResult(null);
+            setError(null);
+          }}
+          accept={{ "application/pdf": [".pdf"] }}
+        />
       </div>
 
       <div className="space-y-2">

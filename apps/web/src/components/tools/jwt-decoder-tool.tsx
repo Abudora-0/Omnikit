@@ -55,7 +55,7 @@ export function JwtDecoderTool() {
         claims,
       };
     } catch {
-      return { error: "Couldn’t decode this token — the header/payload isn’t valid Base64URL JSON." };
+      return { error: "Couldn’t decode this token. The header/payload isn’t valid Base64URL JSON." };
     }
   }, [token]);
 
@@ -81,7 +81,7 @@ export function JwtDecoderTool() {
         <div className="space-y-4 animate-fade-in-up">
           <div className="flex items-start gap-2 rounded-md border-l-2 border-l-amber-400/70 bg-amber-400/[0.07] px-4 py-2.5 font-mono-accent text-[11px] text-amber-300/90">
             <ShieldAlert className="h-4 w-4 shrink-0" />
-            Signature is shown but <strong>not verified</strong> — decoding only, no secret required.
+            Signature is shown but <strong>not verified</strong>, decoding only, no secret required.
           </div>
 
           {result.claims.length > 0 && (

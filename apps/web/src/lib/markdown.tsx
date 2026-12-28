@@ -2,7 +2,7 @@ import React from "react";
 
 /**
  * Minimal, XSS-safe Markdown → React renderer.
- * No `dangerouslySetInnerHTML` — every node is a real React element, so user
+ * No `dangerouslySetInnerHTML`, every node is a real React element, so user
  * input can never inject markup. Supports headings, bold/italic/inline-code,
  * links (safe-href only), ordered/unordered lists, blockquotes, fenced code,
  * and horizontal rules. Good enough for a live preview tool.

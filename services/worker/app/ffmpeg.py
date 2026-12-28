@@ -1,7 +1,7 @@
 """Locate ffmpeg and make it discoverable by yt-dlp / spotdl.
 
 Both tools auto-detect ffmpeg from PATH, so injecting its directory into the
-worker process environment fixes both at once — without a system-level PATH
+worker process environment fixes both at once, without a system-level PATH
 change (which is fragile and breaks on every ffmpeg version bump). On Windows,
 winget's Gyan.FFmpeg package installs ffmpeg but often does not add it to PATH.
 """
@@ -17,7 +17,7 @@ def _candidate_paths() -> list[str]:
 
     local = os.environ.get("LOCALAPPDATA", "")
     if local:
-        # winget (Gyan.FFmpeg) — version dir varies, so glob it.
+        # winget (Gyan.FFmpeg), version dir varies, so glob it.
         candidates += glob.glob(
             os.path.join(
                 local, "Microsoft", "WinGet", "Packages",

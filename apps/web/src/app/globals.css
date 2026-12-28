@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* ────────────────────────────────────────────────────────────────────────
-   OmniKit — "Sleek Dark Pro" design system
+   OmniKit: "Sleek Dark Pro" design system
    Linear / Vercel / Raycast-inspired: near-black canvas, indigo→violet→cyan
    brand gradient, fine gradient borders, cursor spotlight, smooth springs.
    ──────────────────────────────────────────────────────────────────────── */
@@ -33,6 +33,7 @@
   /* Render native controls (select option popups, scrollbars, date pickers)
      in dark mode so they match the theme instead of defaulting to white. */
   color-scheme: dark;
+  accent-color: hsl(252 88% 67%);
 
   /* Brand gradient stops (indigo → violet → cyan) */
   --brand-1: 252 90% 68%;
@@ -50,6 +51,17 @@ select optgroup {
 
 * {
   border-color: hsl(var(--border));
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--border)) transparent;
+}
+
+input[type="number"] {
+  appearance: textfield;
+}
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
 }
 
 html {
@@ -67,7 +79,7 @@ body {
 }
 
 /* Ambient aurora: slow-drifting brand glows fixed behind everything.
-   Uses only transform (GPU-composited) — no blur filter — to stay cheap. */
+   Uses only transform (GPU-composited), no blur filter, to stay cheap. */
 body::before {
   content: "";
   position: fixed;

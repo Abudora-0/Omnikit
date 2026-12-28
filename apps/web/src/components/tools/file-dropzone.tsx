@@ -52,12 +52,13 @@ export function FileDropzone({
     [files, maxFiles, multiple, onChange],
   );
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+  const { getRootProps, getInputProps, isDragActive, fileRejections } = useDropzone({
     onDrop,
     multiple,
     accept,
     maxFiles,
   });
+  const rejected = fileRejections[0]?.errors[0]?.code;
 
   const removeFile = (index: number) => onChange(files.filter((_, i) => i !== index));
 
@@ -93,6 +94,14 @@ export function FileDropzone({
           {multiple ? `up to ${maxFiles} files` : "single file"}
         </p>
       </div>
+
+      {rejected && (
+        <p role="alert" className="text-xs text-destructive">
+          {rejected === "too-many-files"
+            ? `Add at most ${maxFiles} ${maxFiles === 1 ? "file" : "files"} at a time.`
+            : "That file type is not supported here."}
+        </p>
+      )}
 
       {files.length > 0 && (
         <ul className="space-y-2">

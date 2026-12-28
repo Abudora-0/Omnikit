@@ -15,11 +15,20 @@ venv/
 .DS_Store
 *.tsbuildinfo
 
-# Claude Code session memory — personal notes, not project code
+# Claude Code session memory, personal notes, not project code
 .claude/
 
 # Generated at predev/prebuild by scripts/copy-pdf-worker.mjs
 apps/web/public/pdf.worker.min.mjs
 
-# Browser cookies export — never commit
+# Browser cookies export, never commit
 services/worker/cookies.txt
+
+# Keys, cookie exports and local notes: never commit
+*.key
+*.key.pub
+*.pem
+cookies*.txt
+cookiees.txt
+Live At.txt
+.vercel

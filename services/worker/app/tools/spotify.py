@@ -1,8 +1,12 @@
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from app.storage_paths import results_dir
+from app.urls import check_url
+
+FORMATS = {"mp3", "flac", "ogg", "opus", "m4a"}
 
 
 def _run_command(cmd: list[str]) -> None:
@@ -13,11 +17,16 @@ def _run_command(cmd: list[str]) -> None:
 
 
 def download_spotify(url: str, format_type: str = "mp3") -> tuple[str, str, str]:
+    url = check_url(url)
+    if urlsplit(url).hostname != "open.spotify.com":
+        raise ValueError("Enter an open.spotify.com link")
+    if format_type not in FORMATS:
+        format_type = "mp3"
     output_dir = results_dir()
 
     before = {p.name for p in output_dir.glob("*") if p.is_file()}
 
-    # Invoke spotdl as a module via the worker's own interpreter — the spotdl.exe
+    # Invoke spotdl as a module via the worker's own interpreter, the spotdl.exe
     # script dir is often not on PATH on Windows (would raise WinError 2).
     cmd = [
         sys.executable,

@@ -14,7 +14,7 @@ export function CountUp({ value, duration = 900, className }: CountUpProps) {
 
   useEffect(() => {
     // Skip the animation (and just show the final value) when motion is
-    // reduced or the tab is hidden — rAF is throttled in background tabs,
+    // reduced or the tab is hidden, rAF is throttled in background tabs,
     // which would otherwise leave the number stuck at 0.
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.hidden) {
       setDisplay(value);

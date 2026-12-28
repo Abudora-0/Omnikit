@@ -24,7 +24,7 @@ export function BeforeAfterSlider({ before, after }: { before: string; after: st
   return (
     <div
       ref={ref}
-      className="relative w-full cursor-ew-resize select-none overflow-hidden rounded-md border border-border bg-background"
+      className="relative w-full cursor-ew-resize touch-pan-y select-none overflow-hidden rounded-md border border-border bg-background"
       onPointerDown={(e) => {
         dragging.current = true;
         (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
