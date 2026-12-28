@@ -20,6 +20,8 @@ const PDF_PICKS = [
   "pdf-rotate", "pdf-watermark", "pdf-extract-text", "pdf-organize",
 ];
 
+const AUDIO_PICKS = ["audio-convert", "noise-remove", "voice-clean"];
+
 function suggestionsFor(file: File | undefined): OmniTool[] {
   if (!file) return [];
   const available = getAvailableTools();
@@ -28,7 +30,9 @@ function suggestionsFor(file: File | undefined): OmniTool[] {
     ? IMAGE_PICKS
     : file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")
       ? PDF_PICKS
-      : [];
+      : file.type.startsWith("audio/")
+        ? AUDIO_PICKS
+        : [];
   return ids.map((id) => byId.get(id)).filter((t): t is OmniTool => Boolean(t)).slice(0, 6);
 }
 
@@ -190,7 +194,7 @@ export function GlobalDrop() {
                 </>
               ) : (
                 <p className="mt-5 text-sm text-muted-foreground">
-                  No matching tool for this file type. Try an image or a PDF.
+                  No matching tool for this file type. Try an image, a PDF or an audio file.
                 </p>
               )}
             </motion.div>

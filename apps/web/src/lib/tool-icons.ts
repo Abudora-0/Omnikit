@@ -45,6 +45,9 @@ import {
   FileCode,
   ImageIcon,
   Zap,
+  AudioLines,
+  AudioWaveform,
+  Mic,
   type LucideIcon,
 } from "lucide-react";
 import type { ToolCategory } from "@omnikit/shared";
@@ -95,6 +98,9 @@ export const iconMap: Record<string, LucideIcon> = {
   KeyRound,
   Regex,
   FileCode,
+  AudioLines,
+  AudioWaveform,
+  Mic,
 };
 
 export function getToolIcon(name: string): LucideIcon {

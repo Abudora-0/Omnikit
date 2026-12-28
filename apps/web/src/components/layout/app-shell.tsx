@@ -261,7 +261,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </span>
               </Link>
               <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-                A self-hosted personal toolkit, {totalTools} fast utilities for images, PDFs, and
+                A self-hosted personal toolkit, {totalTools} fast utilities for images, PDFs, audio, and
                 everyday tasks. Processed in your browser or in memory, never stored on a server.
               </p>
               <div className="mt-5 flex flex-wrap gap-2">

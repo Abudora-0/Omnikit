@@ -88,7 +88,7 @@ export const CATEGORY_LABELS: Record<ToolCategory, string> = {
   image: "Image Tools",
   pdf: "PDF Tools",
   download: "Video Download",
-  audio: "Audio Download",
+  audio: "Audio Tools",
   utility: "Utilities",
 };
 
@@ -96,6 +96,6 @@ export const CATEGORY_DESCRIPTIONS: Record<ToolCategory, string> = {
   image: "Convert, resize, crop, watermark, and more, all in your browser",
   pdf: "Merge, split, rotate, watermark, and transform PDF documents",
   download: "Download videos from YouTube, Instagram, TikTok, Twitter/X, and more",
-  audio: "Download Spotify tracks or extract MP3 audio from YouTube, SoundCloud, TikTok, and more",
+  audio: "Convert audio, remove background noise, and clean up voice recordings",
   utility: "QR codes, hashing, JSON, Base64, color, JWT, regex, and Markdown, all in your browser",
 };

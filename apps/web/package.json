@@ -11,7 +11,9 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@breezystack/lamejs": "1.2.7",
     "@imgly/background-removal": "^1.7.0",
+    "@jitsi/rnnoise-wasm": "0.2.1",
     "@omnikit/shared": "workspace:*",
     "@tanstack/react-query": "^5.66.0",
     "class-variance-authority": "^0.7.1",

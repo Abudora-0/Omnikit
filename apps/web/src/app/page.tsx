@@ -71,7 +71,7 @@ export default function HomePage() {
 
           <motion.p {...fade(0.2)} className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground">
             <span className="font-semibold text-foreground">{toolCount} tools</span> for images, PDFs
-            {downloadsEnabled() ? ", video, and audio" : " and utilities"}. Fast, private, processed in memory.
+            {downloadsEnabled() ? ", video, and audio" : ", audio, and utilities"}. Fast, private, processed in memory.
             No accounts, nothing to install.
           </motion.p>
 
@@ -135,19 +135,16 @@ export default function HomePage() {
 
       <ToolSearch />
 
-      <div className="border-t border-border pt-5">
-        <p className="font-mono-accent text-[11px] uppercase tracking-widest text-muted-foreground/70">
-          ⚠ downloader tools are for personal use only and may violate third-party ToS.
-          {downloadsEnabled() && (
-            <>
-              {" "}
-              <Link href="/jobs" className="text-primary hover:underline">
-                view jobs →
-              </Link>
-            </>
-          )}
-        </p>
-      </div>
+      {downloadsEnabled() && (
+        <div className="border-t border-border pt-5">
+          <p className="font-mono-accent text-[11px] uppercase tracking-widest text-muted-foreground/70">
+            ⚠ downloader tools are for personal use only and may violate third-party ToS.{" "}
+            <Link href="/jobs" className="text-primary hover:underline">
+              view jobs →
+            </Link>
+          </p>
+        </div>
+      )}
     </div>
   );
 }

@@ -22,6 +22,7 @@ import { ColorConverterTool } from "@/components/tools/color-converter-tool";
 import { JwtDecoderTool } from "@/components/tools/jwt-decoder-tool";
 import { RegexTesterTool } from "@/components/tools/regex-tester-tool";
 import { MarkdownPreviewTool } from "@/components/tools/markdown-preview-tool";
+import { AudioConverterTool, NoiseRemoverTool, VoiceCleanerTool } from "@/components/tools/audio-tool";
 import { ImageCropTool } from "@/components/tools/image-crop-tool";
 import { useRecentTools, loadToolSettings, saveToolSettings } from "@/lib/use-tool-prefs";
 import { consumePendingFiles } from "@/lib/file-handoff";
@@ -42,6 +43,9 @@ const CLIENT_TOOL_COMPONENTS: Record<string, React.ComponentType> = {
   "jwt-decode": JwtDecoderTool,
   "regex-tester": RegexTesterTool,
   "markdown-preview": MarkdownPreviewTool,
+  "audio-convert": AudioConverterTool,
+  "noise-remove": NoiseRemoverTool,
+  "voice-clean": VoiceCleanerTool,
 };
 
 type SyncResultState = {

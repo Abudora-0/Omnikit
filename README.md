@@ -2,7 +2,7 @@
 
 # OmniKit
 
-**A self-hostable web toolkit for images, PDFs and text, with video and audio downloaders that run on your own server.**
+**A self-hostable web toolkit for images, PDFs, audio and text, with video and audio downloaders that run on your own server.**
 
 [![Next.js](https://img.shields.io/badge/Next.js-15-000000?logo=next.js&logoColor=white)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -23,22 +23,25 @@ English · [اردو](docs/i18n/README.ur.md) · [हिन्दी](docs/i18n/
 
 ## Overview
 
-OmniKit puts 43 tools in one Next.js app. 42 of them work today; Unlock PDF is marked as coming soon. Most run in your browser or in memory on the server, with nothing written to disk, so they deploy to Vercel without extra services. The downloaders and the server-side background remover need a Python worker, which you run yourself.
+OmniKit puts 46 tools in one Next.js app. 45 of them work today; Unlock PDF is marked as coming soon. Most run in your browser or in memory on the server, with nothing written to disk, so they deploy to Vercel without extra services. The downloaders and the server-side background remover need a Python worker, which you run yourself.
 
 | Group | Tools |
 |---|---|
 | Images | Convert, resize, compress, crop, rotate, flip, grayscale, blur, watermark, strip metadata, adjust color, remove backgrounds, erase watermarks |
 | PDF | Merge, split, rotate, delete or reorder pages, images to PDF, page numbers, watermark, extract text, PDF to images, compress, repair |
+| Audio | Convert to MP3 or WAV, remove noise from speech, clean up voice recordings |
 | Utilities | QR codes, hashing, JSON formatting, URL and Base64 encoding, color conversion, JWT decoding, regex testing, Markdown preview |
 | Downloaders (self-hosted) | YouTube, Instagram, TikTok, Twitter/X, Reddit, Spotify and MP3 extraction, using `yt-dlp` and `spotdl` |
 
-Two limits are worth knowing. Compress PDF shrinks the JPEG images inside a file, so a PDF that is mostly text will not get smaller. The PDF tools refuse password-protected files; save a copy without the password first.
+The audio tools take files up to 100 MB and 30 minutes. The noise remover is made for speech, so music comes out wrong.
+
+Two limits of the PDF tools are worth knowing. Compress PDF shrinks the JPEG images inside a file, so a PDF that is mostly text will not get smaller. The PDF tools refuse password-protected files; save a copy without the password first.
 
 ## How the tools run
 
 Sync tools (most image and PDF tools) run in one API route. The file is read into memory, processed with Sharp or pdf-lib, and streamed back.
 
-Browser tools (JSON formatter, PDF to images, background remover, the text utilities) run with JavaScript and WebAssembly, and the file never leaves your machine.
+Browser tools (JSON formatter, PDF to images, background remover, audio tools, the text utilities) run with JavaScript and WebAssembly, and the file never leaves your machine.
 
 Async tools (downloaders, server-side background removal) create a job that the Python worker picks up. The page polls for progress and downloads the result when it is ready.
 
@@ -51,11 +54,11 @@ User → Next.js (apps/web)
 
 ## Tech stack
 
-Next.js 15 (App Router), TypeScript, Tailwind CSS, Framer Motion and TanStack Query in the web app. Sharp, pdf-lib and pdfjs-dist for images and PDFs. Python, FastAPI, `yt-dlp`, `spotdl`, `rembg` and ffmpeg in the worker. Redis or a file-based queue. pnpm workspaces.
+Next.js 15 (App Router), TypeScript, Tailwind CSS, Framer Motion and TanStack Query in the web app. Sharp, pdf-lib and pdfjs-dist for images and PDFs. The Web Audio API, [RNNoise](https://github.com/jitsi/rnnoise-wasm) and [lamejs](https://github.com/shijinyu/lamejs) for audio. Python, FastAPI, `yt-dlp`, `spotdl`, `rembg` and ffmpeg in the worker. Redis or a file-based queue. pnpm workspaces.
 
 ## Quick start
 
-### Vercel (image, PDF and utility tools)
+### Vercel (image, PDF, audio and utility tools)
 
 1. [Import this repo into Vercel](https://vercel.com/new)
 2. Set Root Directory to `apps/web`

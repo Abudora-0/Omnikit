@@ -10,9 +10,10 @@ Ceci est une traduction abrégée. Tous les détails sont dans le [README en ang
 
 ## Ce qu'il fait
 
-- 43 outils, dont 42 fonctionnent aujourd'hui. Unlock PDF n'est pas encore disponible.
+- 46 outils, dont 45 fonctionnent aujourd'hui. Unlock PDF n'est pas encore disponible.
 - Redimensionner, convertir et retoucher les couleurs des images, supprimer l'arrière-plan.
 - Fusionner, découper, faire pivoter et compresser des PDF. Les fichiers protégés par mot de passe sont refusés.
+- Convertir un son en MP3 ou WAV, réduire le bruit autour d'une voix et nettoyer un enregistrement vocal, le tout dans le navigateur.
 - Codes QR, JSON, Base64 et autres outils texte.
 - Sur votre serveur : téléchargement depuis YouTube, Instagram, TikTok, X, Reddit et Spotify.
 
